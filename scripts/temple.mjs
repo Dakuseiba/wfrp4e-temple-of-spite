@@ -8,21 +8,28 @@ import { installGifts } from "./gifts-of-khaine.mjs";
 import { installAssets } from "./assets.mjs";
 import { installComplications, complicationsTitle } from "./complications.mjs";
 import { descriptions } from "./description-data.mjs";
-import { extendPreparation, ID, registerSettings, t } from "./settings.mjs";
+import { ID, registerSettings, t } from "./settings.mjs";
 
 const pending = new Set();
 const gifts = installGifts();
 
 Hooks.once("init", () => {
     registerSettings();
+    registerDarkMagicLore();
     installAssets();
     installComplications();
-    extendPreparation("Item", item => {
-        if (!["spell", "talent"].includes(item.type) || !Object.hasOwn(descriptions, item.name)) return;
-        const copy = descriptions[item.name];
-        const original = item._source.system.description?.value;
-        if (original === copy.source) item.system.description.value = t(copy.en, copy.pl ?? original);
-    });
+
+    const itemPrototype = CONFIG.Item.documentClass.prototype;
+    const prepareBaseData = itemPrototype.prepareBaseData;
+    itemPrototype.prepareBaseData = function() {
+        // Translate the base text before WFRP4e appends the lore rules.
+        if (["spell", "talent"].includes(this.type) && Object.hasOwn(descriptions, this.name)) {
+            const copy = descriptions[this.name];
+            const original = this._source.system.description?.value;
+            if (original === copy.source) this.system.description.value = t(copy.en, copy.pl ?? original);
+        }
+        return prepareBaseData.call(this);
+    };
 });
 
 async function materialiseLoadout(actor) {
@@ -295,11 +302,10 @@ async function word(actor, source) {
     }]);
 }
 
-Hooks.once("setup", () => {
+function registerDarkMagicLore() {
     const config = game.wfrp4e.config;
     config.magicLores.templeDark = "Dark Magic";
     config.magicWind.templeDark = "Dhar";
-    config.ammunitionGroups.templeChainHarpoon = "Barbed Chain Harpoon";
     const pactsPage = "@UUID[Compendium." + ID + t(
         ".journals-en.JournalEntry.52354a83a7f364a6.JournalEntryPage.7d95025d5410de1b",
         ".journals-pl.JournalEntry.b3445073684f21de.JournalEntryPage.a2d22874bf3f17b5") +
@@ -320,6 +326,11 @@ Hooks.once("setup", () => {
         "powoduje Major Miscast i 1 Corruption Point. Jeśli przekroczysz CN o więcej niż 4 SL, zaklęcie zostanie " +
         "rozproszone albo rytuał zostanie przerwany, rzuć na tabelę „" + complicationsTitle() + "”. " +
         "Rzucanie tych zaklęć przesuwa elfów w stronę Dark Yenlui.");
+}
+
+Hooks.once("setup", () => {
+    const config = game.wfrp4e.config;
+    config.ammunitionGroups.templeChainHarpoon = "Barbed Chain Harpoon";
     installDarkMagic();
     config.weaponQualities.barbedBoltTemple = "Barbed Bolt";
     config.qualityDescriptions.barbedBoltTemple = t(

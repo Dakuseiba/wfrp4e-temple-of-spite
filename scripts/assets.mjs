@@ -21,9 +21,12 @@ async function publishedAssets() {
     }
 }
 
-const published = await publishedAssets();
+let published = new Set();
+// Keep module initialization independent of the external asset host.
+const assetCheck = publishedAssets().then(paths => { published = paths; });
 
 export function art(path) {
+    if (!published.size) return path;
     const local = path?.replace(/^\//, "");
     if (!local?.startsWith(ROOT)) return path;
     const name = local.slice(ROOT.length);
@@ -31,25 +34,47 @@ export function art(path) {
 }
 
 export function installAssets() {
-    if (!published.size) return;
-    for (const kind of ["Actor", "Item", "ActiveEffect"]) {
-        extendPreparation(kind, document => { document.img = art(document.img); });
+    const image = document => { document.img = art(document.img); };
+    const updates = {
+        Actor: actor => {
+            image(actor);
+            actor.prototypeToken.texture.src = art(actor.prototypeToken.texture.src);
+        },
+        Item: image,
+        ActiveEffect: image,
+        Token: token => { token.texture.src = art(token.texture.src); },
+        Scene: scene => {
+            scene.background.src = art(scene.background.src);
+            scene.thumb = art(scene.thumb);
+        },
+        JournalEntryPage: page => {
+            page.src = art(page.src);
+            if (page.text.content?.includes(ROOT)) {
+                page.text.content = page.text.content.replace(journalArt,
+                    (_match, quote, path) => "src=" + quote + art(path) + quote);
+            }
+        }
+    };
+    for (const [kind, update] of Object.entries(updates)) {
+        extendPreparation(kind, document => { if (published.size) update(document); });
     }
-    extendPreparation("Actor", actor => {
-        actor.prototypeToken.texture.src = art(actor.prototypeToken.texture.src);
-    });
-    extendPreparation("Token", token => { token.texture.src = art(token.texture.src); });
-    extendPreparation("Scene", scene => {
-        scene.background.src = art(scene.background.src);
-        scene.thumb = art(scene.thumb);
-    });
-    extendPreparation("JournalEntryPage", page => {
-        page.src = art(page.src);
-        page.text.content = page.text.content?.replace(journalArt, (_match, quote, path) => "src=" + quote + art(path) + quote);
-    });
-    Hooks.once("ready", () => {
+    Hooks.once("ready", async () => {
+        await assetCheck;
+        if (!published.size) return;
+
+        function updateLoaded(document) {
+            updates[document.documentName]?.(document);
+            for (const [, child] of document.traverseEmbeddedDocuments()) {
+                updates[child.documentName]?.(child);
+            }
+        }
+        for (const collection of [game.actors, game.items, game.scenes, game.journal]) {
+            for (const document of collection) updateLoaded(document);
+        }
         for (const pack of game.packs) {
-            if (pack.metadata.packageName === ID) pack.metadata.banner = art(pack.metadata.banner);
+            if (pack.metadata.packageName !== ID) continue;
+            pack.metadata.banner = art(pack.metadata.banner);
+            for (const document of pack) updateLoaded(document);
         }
     });
 }
