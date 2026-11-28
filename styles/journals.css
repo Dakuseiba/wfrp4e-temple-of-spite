@@ -1,0 +1,135 @@
+.ts-journal {
+  --ts-ink: #2b2028;
+  --ts-wine: #492536;
+  --ts-line: #aa875c;
+  --ts-paper: #f0e2cd;
+  margin: 0 0 1.3rem;
+  padding: 1rem;
+  border: 1px solid var(--ts-line);
+  border-radius: 4px;
+  background: linear-gradient(140deg, #f4e8d8, #e6d4bb);
+  color: var(--ts-ink);
+  line-height: 1.47;
+  overflow-wrap: break-word;
+}
+
+.ts-journal :is(p, li, td, h2, h3) {
+  color: var(--ts-ink);
+}
+
+.ts-journal .ts-masthead {
+  border: 1px solid #9c7656;
+  border-top: 3px solid #a47b55;
+  padding: 1rem 1.1rem;
+  margin: -.2rem -.2rem 1rem;
+  background: linear-gradient(108deg, #1b1723, #472536);
+  color: #f9ead7;
+}
+
+.ts-journal .ts-masthead span {
+  display: block;
+  font-size: .72rem;
+  color: #e8cbab;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.ts-journal .ts-masthead h1 {
+  color: #fff6e6;
+  background: none;
+  margin: .3rem 0 0;
+  padding: 0;
+  border: 0;
+  font-size: clamp(1.35rem, 3vw, 2.15rem);
+  line-height: 1.12;
+  text-transform: none;
+}
+
+.ts-journal h2 {
+  border-color: #b59672;
+  margin: 1.15rem 0 .45rem;
+}
+
+.ts-journal figure {
+  margin: 0 0 1rem;
+}
+
+.ts-journal figure img {
+  width: 100%;
+  max-height: 330px;
+  border: 1px solid #725a60;
+  object-fit: cover;
+}
+
+.ts-journal figure figcaption,
+.ts-journal .ts-source {
+  font-size: .76rem;
+  color: #5e484d;
+}
+
+.ts-journal .ts-box {
+  border: 1px solid #b09170;
+  border-left: 4px solid var(--ts-wine);
+  border-radius: 2px;
+  padding: .68rem .85rem;
+  margin: .95rem 0;
+  background: #f6ecde;
+}
+
+.ts-journal .ts-box > strong:first-child {
+  display: block;
+  color: #4f2335;
+  margin-bottom: .15rem;
+}
+
+.ts-journal .ts-box.ts-gm {
+  border-left-color: #812f45;
+  background: #f4e4d8;
+}
+
+.ts-journal .ts-scroll {
+  overflow-x: auto;
+  margin: .7rem 0;
+}
+
+.ts-journal table {
+  margin: 0;
+  width: 100%;
+  border: 1px solid var(--ts-line);
+  border-collapse: collapse;
+}
+
+.ts-journal table thead,
+.ts-journal table thead tr,
+.ts-journal table thead th {
+  background: #352733;
+  color: #fff3df;
+  text-shadow: none;
+}
+
+.ts-journal table :is(th, td) {
+  padding: .36rem .55rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #c5a988;
+}
+
+.ts-journal table tbody tr:nth-child(odd) { background: #f4e8d8; }
+.ts-journal table tbody tr:nth-child(even) { background: #e9d6be; }
+.ts-journal table th[scope="row"] { color: var(--ts-ink); font-weight: 700; }
+.ts-journal .ts-metadata { display: flex; flex-wrap: wrap; gap: .3rem; }
+.ts-journal .ts-metadata span {
+  border: 1px solid #b6916e;
+  border-radius: 3px;
+  background: #e4d0b8;
+  color: #3d2833;
+  font-size: .77rem;
+  padding: .10rem .34rem;
+}
+.ts-journal .ts-source { border-top: 1px solid #bc9a74; margin-top: 1rem; padding-top: .45rem; }
+.ts-journal a.content-link, .ts-journal a.inline-roll {
+  background: #ead5ba;
+  color: #3e2630;
+  border-color: #af8a63;
+}
+.ts-journal a.content-link:hover, .ts-journal a.inline-roll:hover { background: #f6ecde; color: #5a2642; }

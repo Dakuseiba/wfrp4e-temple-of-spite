@@ -1,0 +1,184 @@
+{
+  "id": "wfrp4e-temple-of-spite",
+  "title": "Temple of Spite & Captain Flariel",
+  "version": "1.0.6",
+  "description": "The Black Ark of Duriath Helbane and the Corsairs of Captain Flariel. Journals in English and Polish.",
+  "authors": [
+    {
+      "name": "Cubicle 7 (source material)"
+    },
+    {
+      "name": "Foundry VTT adaptation"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.351",
+    "maximum": "13"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "wfrp4e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "9.5.2",
+          "verified": "9.5.2",
+          "maximum": "9.5.2"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "wfrp4e-core",
+        "type": "module"
+      },
+      {
+        "id": "wfrp4e-eis",
+        "type": "module"
+      },
+      {
+        "id": "wfrp4e-helf",
+        "type": "module"
+      },
+      {
+        "id": "wfrp4e-soc",
+        "type": "module"
+      },
+      {
+        "id": "wfrp4e-wom",
+        "type": "module"
+      }
+    ]
+  },
+  "styles": [
+    "styles/journals.css"
+  ],
+  "esmodules": [
+    "scripts/temple.mjs"
+  ],
+  "packs": [
+    {
+      "name": "journals-pl",
+      "type": "JournalEntry",
+      "label": "Dzienniki — PL",
+      "path": "packs/journals-pl",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "journals-en",
+      "type": "JournalEntry",
+      "label": "Journals — EN",
+      "path": "packs/journals-en",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "actors",
+      "type": "Actor",
+      "label": "Bestiary & NPCs",
+      "path": "packs/actors",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "system": "wfrp4e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "ships",
+      "type": "Actor",
+      "label": "Ships & Vehicles",
+      "path": "packs/ships",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "system": "wfrp4e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "gear",
+      "type": "Item",
+      "label": "Equipment",
+      "path": "packs/gear",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "system": "wfrp4e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "rules",
+      "type": "Item",
+      "label": "Templates, Talents & Traits",
+      "path": "packs/rules",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "system": "wfrp4e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "spells",
+      "type": "Item",
+      "label": "Lore of Dark Magic",
+      "path": "packs/spells",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "system": "wfrp4e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tables",
+      "type": "RollTable",
+      "label": "Roll Tables",
+      "path": "packs/tables",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "scenes",
+      "type": "Scene",
+      "label": "Scenes",
+      "path": "packs/scenes",
+      "banner": "modules/wfrp4e-temple-of-spite/assets/pack-banner.webp",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Temple of Spite & Captain Flariel",
+      "sorting": "m",
+      "color": "#54344e",
+      "packs": [
+        "journals-pl",
+        "journals-en",
+        "actors",
+        "ships",
+        "gear",
+        "rules",
+        "spells",
+        "tables",
+        "scenes"
+      ]
+    }
+  ]
+}
