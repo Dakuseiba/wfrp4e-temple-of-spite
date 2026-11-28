@@ -1,10 +1,12 @@
 import { installSoulPacts } from "./soul-pacts.mjs";
+import { COMPLICATIONS_UUID, complicationsTitle } from "./complications.mjs";
+import { ID, t } from "./settings.mjs";
 
-const ID = "wfrp4e-temple-of-spite";
 const LORE = "templeDark";
 const SEVERITIES = ["minormis", "majormis", "catastrophicmis"];
 const LABELS = { minormis: "ROLL.MinorMis", majormis: "ROLL.MajorMis", catastrophicmis: "ROLL.CatastrophicMis" };
-const t = (en, pl) => game.i18n.lang?.startsWith("pl") ? pl : en;
+const CORRUPTION_EN = "Dark Magic · +1 Corruption Point";
+const CORRUPTION_PL = "Mroczna Magia · +1 punkt Corruption";
 
 function usesLore(item) {
     const lore = item?.system?.lore;
@@ -13,14 +15,15 @@ function usesLore(item) {
 
 function addComplication(result) {
     result.other = (result.other ?? []).filter(text => !String(text).includes("data-temple-complications"));
-    result.other.push('<button type="button" data-temple-complications><i class="fa-solid fa-dice"></i> Dark Magic Complications</button>');
+    result.other.push('<button type="button" data-temple-complications><i class="fa-solid fa-dice"></i> ' +
+        complicationsTitle() + '</button>');
 }
 
 function cancelMiscast(result) {
     delete result.tables.miscast;
     for (const key of SEVERITIES) delete result[key];
     result.tooltips.miscast = "";
-    result.other = result.other.filter(text => text !== "Dark Magic · +1 Corruption Point");
+    result.other = result.other.filter(text => text !== CORRUPTION_EN && text !== CORRUPTION_PL);
 }
 
 export function installDarkMagic() {
@@ -69,7 +72,7 @@ export function installDarkMagic() {
         }
         const syphoned = casting && test.message?.getFlag(ID, "syphonHarm") === true;
         if (forced && !syphoned && (!casting || actualCast)) {
-            (result.other ??= []).push("Dark Magic · +1 Corruption Point");
+            (result.other ??= []).push(t(CORRUPTION_EN, CORRUPTION_PL));
             // Add SL and editing an existing test reuse the same roll.
             // WFRP4e clears messageId when the dice are rolled again.
             if (!test.context?.messageId) {
@@ -96,15 +99,14 @@ export function installDarkMagic() {
     installSoulPacts({ usesLore, adjustCorruption, cancelMiscast });
     Hooks.on("renderChatMessageHTML", (message, html) => {
         for (const button of html.querySelectorAll("[data-temple-complications]")) {
+            button.lastChild.textContent = " " + complicationsTitle();
             button.addEventListener("click", async event => {
                 event.preventDefault();
                 if (button.disabled) return;
                 button.disabled = true;
                 try {
-                    const pack = game.packs.get(ID + ".tables");
-                    const record = (await pack.getIndex()).find(row => row.name === "Dark Magic Complications");
-                    if (!record) return;
-                    const table = await pack.getDocument(record._id);
+                    const table = await fromUuid(COMPLICATIONS_UUID);
+                    if (!table) throw new Error(t("The complications table is unavailable.", "Tabela komplikacji jest niedostępna."));
                     const rollMode = message.blind ? "blindroll" : !message.whisper.length ? "publicroll"
                         : message.whisper.length === 1 && message.whisper[0] === game.user.id ? "selfroll" : "gmroll";
                     await table.draw({ rollMode });

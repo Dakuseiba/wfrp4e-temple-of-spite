@@ -1,4 +1,5 @@
-const ID = "wfrp4e-temple-of-spite";
+import { ID, t } from "./settings.mjs";
+
 const DARK_MAGIC_ICON = "modules/" + ID + "/assets/dark-magic.webp";
 const PACTS = [
     { key: "hekarti", name: "Hekarti", effects: [["spite", "Spiteful Conjuration"], ["syphon", "Syphon Harm"]] },
@@ -6,7 +7,7 @@ const PACTS = [
     { key: "tzeentch", name: "Daemon of Tzeentch", effects: [["warp", "Reality Warp"]] },
     { key: "unaligned", name: "Unaligned Daemon", effects: [["infernal", "Infernal Influence"]] }
 ];
-const t = (en, pl) => game.i18n.lang?.startsWith("pl") ? pl : en;
+const applyTitle = () => t("Apply Soul Pact", "Zastosuj pakt duszy");
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 const getTalent = actor => actor?.items.find(item => item.type === "talent" && /^Soul Pact(?:\s*\(.+\))?$/i.test(item.name));
 const pactRank = talent => Math.min(PACTS.length, Math.max(1, Number(talent?.system.advances.value) || 1));
@@ -166,8 +167,10 @@ function objectOfDesire(caster, rounds) {
     return pactEffect("Object of Desire", caster, rounds, [{
         label: "Resist Object of Desire", trigger: "manual",
         script: "await game.modules.get('" + ID + "').api.resistPact(this.effect);"
-    }], "<p>Przed każdą wrogą akcją wobec " + esc(caster.name) +
-        " wykonaj Hard (−20) Cool Test. Przy porażce otrzymujesz Surprised.</p>", {
+    }], "<p>" + t("Before each hostile action against " + esc(caster.name) +
+        ", make a Hard (−20) Cool Test. On a failure, gain Surprised.",
+        "Przed każdą wrogą akcją wobec " + esc(caster.name) +
+        " wykonaj Hard (−20) Cool Test. Przy porażce otrzymujesz Surprised.") + "</p>", {
         avoidTest: { value: "custom", prevention: true, skill: game.i18n.localize("NAME.Cool"), difficulty: "hard" }
     });
 }
@@ -179,7 +182,8 @@ function infernalInfluence(caster) {
     }, {
         label: "Magical Attacks", trigger: "prepareItem",
         script: "if ((args.item.type === 'weapon' || args.item.system.attackType) && !args.item.isMagical) args.item.system.qualities.value.push({ name: 'magical' });"
-    }], "<p>Do początku następnej rundy zyskujesz Daemonic (8+). Twoje ataki są Magical.</p>", { nextRound: true });
+    }], "<p>" + t("Until the start of the next Round, gain Daemonic (8+). Your attacks are Magical.",
+        "Do początku następnej rundy zyskujesz Daemonic (8+). Twoje ataki są Magical.") + "</p>", { nextRound: true });
 }
 
 async function choosePower(talent) {
@@ -191,9 +195,9 @@ async function choosePower(talent) {
     }
     const options = powers.map(([key, name]) => '<option value="' + key + '">' + name + '</option>').join("");
     return foundry.applications.api.DialogV2.wait({
-        window: { title: "Apply Soul Pact" }, content: '<select name="power">' + options + '</select>',
+        window: { title: applyTitle() }, content: '<select name="power">' + options + '</select>',
         buttons: [
-            { action: "apply", label: "Apply", default: true, callback: (_event, button) => new FormData(button.form).get("power") },
+            { action: "apply", label: t("Apply", "Zastosuj"), default: true, callback: (_event, button) => new FormData(button.form).get("power") },
             { action: "cancel", label: t("Cancel", "Anuluj"), callback: () => false }
         ],
         rejectClose: false
@@ -222,7 +226,7 @@ export function installSoulPacts({ usesLore, adjustCorruption, cancelMiscast }) 
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.templeSoulPact = "";
-        button.textContent = "Apply Soul Pact";
+        button.textContent = applyTitle();
         container.append(button);
         button.addEventListener("click", async () => {
             if (pending.has(cast.id)) return;
@@ -281,7 +285,8 @@ export function installSoulPacts({ usesLore, adjustCorruption, cancelMiscast }) 
             const result = await wounded.applyBasicDamage(cn, {
                 damageType: game.wfrp4e.config.DAMAGE_TYPE.IGNORE_AP, loc: "body", suppressMsg: true
             });
-            return report(cast, name, "<p>" + esc(wounded.name) + " · " + cn + " Damage · Body · Ignore AP</p>" + (result ?? ""));
+            return report(cast, name, "<p>" + esc(wounded.name) + " · " + cn +
+                t(" Damage · Body · Ignore AP", " obrażeń · Korpus · Pomija AP") + "</p>" + (result ?? ""));
         }
         if (power === "syphon") {
             if (!cast.getFlag(ID, "syphonHarm")) {
@@ -301,7 +306,7 @@ export function installSoulPacts({ usesLore, adjustCorruption, cancelMiscast }) 
                 await target.actor.applyEffect({ effectData: [objectOfDesire(test.actor, roll.total)], messageId: cast.id });
             }
             return report(cast, name, "<p>" + selected.map(target => esc(target.name)).join(", ") +
-                " · Hard (−20) Cool · " + roll.total + " Rounds</p>", roll);
+                " · Hard (−20) Cool · " + roll.total + t(" rounds", " rund") + "</p>", roll);
         }
         if (power === "warp") {
             const table = game.wfrp4e.tables.findTable("minormis") ??

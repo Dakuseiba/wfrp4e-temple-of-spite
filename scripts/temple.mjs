@@ -5,12 +5,25 @@ import { refreshConsumables } from "./consumable-updates.mjs";
 import { refreshEquipment } from "./equipment-updates.mjs";
 import { configureSoulPacts, resistPact } from "./soul-pacts.mjs";
 import { installGifts } from "./gifts-of-khaine.mjs";
+import { installAssets } from "./assets.mjs";
+import { installComplications, complicationsTitle } from "./complications.mjs";
+import { descriptions } from "./description-data.mjs";
+import { extendPreparation, ID, registerSettings, t } from "./settings.mjs";
 
-const ID = "wfrp4e-temple-of-spite";
 const pending = new Set();
 const gifts = installGifts();
-const isPolish = () => game.i18n.lang?.startsWith("pl");
-const t = (english, polish) => isPolish() ? polish : english;
+
+Hooks.once("init", () => {
+    registerSettings();
+    installAssets();
+    installComplications();
+    extendPreparation("Item", item => {
+        if (!["spell", "talent"].includes(item.type) || !Object.hasOwn(descriptions, item.name)) return;
+        const copy = descriptions[item.name];
+        const original = item._source.system.description?.value;
+        if (original === copy.source) item.system.description.value = t(copy.en, copy.pl ?? original);
+    });
+});
 
 async function materialiseLoadout(actor) {
     const references = actor.getFlag(ID, "loadout") ?? [];
@@ -231,7 +244,7 @@ async function empowerDoombolt(args, item) {
         legacy ? "hard" : "challenging", "Doombolt");
     if (!test) return;
     if (test.succeeded) {
-        await say(actor, "<strong>Doombolt</strong> · +4 Damage");
+        await say(actor, "<strong>Doombolt</strong> · " + t("+4 Damage", "+4 do obrażeń"));
         return;
     }
     const pack = game.packs.get("wfrp4e-core.tables");
@@ -287,17 +300,26 @@ Hooks.once("setup", () => {
     config.magicLores.templeDark = "Dark Magic";
     config.magicWind.templeDark = "Dhar";
     config.ammunitionGroups.templeChainHarpoon = "Barbed Chain Harpoon";
-    const pactsPage = "@UUID[Compendium." + ID +
-        ".journals-pl.JournalEntry.b3445073684f21de.JournalEntryPage.a2d22874bf3f17b5]{Soul Pacts}";
-    config.loreEffectDescriptions.templeDark =
+    const pactsPage = "@UUID[Compendium." + ID + t(
+        ".journals-en.JournalEntry.52354a83a7f364a6.JournalEntryPage.7d95025d5410de1b",
+        ".journals-pl.JournalEntry.b3445073684f21de.JournalEntryPage.a2d22874bf3f17b5") +
+        "]{" + t("Soul Pacts", "Pakty duszy") + "}";
+    config.loreEffectDescriptions.templeDark = t(
+        "When a spell inflicts Wounds and its Casting Test exceeds its CN by <strong>3 SL</strong> or more, " +
+        "you may apply one effect from a known Soul Pact in addition to Overcasting. " +
+        "After applying damage, click <strong>Apply Soul Pact</strong> on the spell card. " + pactsPage + "." +
+        "<br>On a Casting Test from this Lore or a Channelling (Dhar) Test, treat every Miscast as a Major Miscast " +
+        "unless you have Instinctive Diction. Ingredients do not reduce the severity. An 8 on the units die causes " +
+        "a Major Miscast and 1 Corruption Point. Roll on " + complicationsTitle() + " if the Casting Test exceeds its CN " +
+        "by more than 4 SL, the spell is dispelled or a ritual is interrupted. Casting these spells moves Elves towards Dark Yenlui.",
         "Gdy zaklęcie zada obrażenia, a wynik Casting Test przekroczy CN o co najmniej <strong>3 SL</strong>, " +
         "możesz zastosować jeden efekt z jednego posiadanego paktu i połączyć go z Overcasting. " +
-        "Po rozliczeniu obrażeń kliknij <strong>Apply Soul Pact</strong> na karcie zaklęcia. " + pactsPage + "." +
+        "Po rozliczeniu obrażeń kliknij <strong>Zastosuj pakt duszy</strong> na karcie zaklęcia. " + pactsPage + "." +
         "<br>Przy Casting Test z tej Lore lub Channelling (Dhar) każdy Miscast traktuj jako Major Miscast, " +
         "chyba że masz Instinctive Diction. Ingredients nie zmniejszają ciężaru Miscast. Wynik 8 na kości jedności " +
         "powoduje Major Miscast i 1 Corruption Point. Jeśli przekroczysz CN o więcej niż 4 SL, zaklęcie zostanie " +
-        "rozproszone albo rytuał zostanie przerwany, rzuć na Dark Magic Complications. " +
-        "Rzucanie tych zaklęć przesuwa elfów w stronę Dark Yenlui.";
+        "rozproszone albo rytuał zostanie przerwany, rzuć na tabelę „" + complicationsTitle() + "”. " +
+        "Rzucanie tych zaklęć przesuwa elfów w stronę Dark Yenlui.");
     installDarkMagic();
     config.weaponQualities.barbedBoltTemple = "Barbed Bolt";
     config.qualityDescriptions.barbedBoltTemple = t(

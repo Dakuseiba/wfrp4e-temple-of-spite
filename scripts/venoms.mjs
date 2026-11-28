@@ -1,4 +1,4 @@
-const ID = "wfrp4e-temple-of-spite";
+import { ID, t } from "./settings.mjs";
 const VENOMS = {
     Manbane: { difficulty: "difficult", conditions: [["bleeding", 2], ["poisoned", 3]] },
     Sildru: { difficulty: "hard", conditions: [["unconscious", 1], ["poisoned", 2]] },
@@ -6,7 +6,6 @@ const VENOMS = {
 };
 
 const escape = text => foundry.utils.escapeHTML(text);
-const t = (en, pl) => game.i18n.lang?.startsWith("pl") ? pl : en;
 const invoke = "const api = game.modules.get('" + ID + "').api; ";
 
 export function installVenoms({ skillCheck }) {

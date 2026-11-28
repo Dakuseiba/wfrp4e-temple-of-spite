@@ -1,6 +1,6 @@
-const ID = "wfrp4e-temple-of-spite";
+import { ID, t } from "./settings.mjs";
+
 const HOUR = 3600;
-const t = (en, pl) => game.i18n.lang?.startsWith("pl") ? pl : en;
 const coreItem = id => fromUuid("Compendium.wfrp4e-core.items.Item." + id);
 const icon = "icons/consumables/potions/bottle-bulb-corked-purple.webp";
 const transferData = { type: "document", documentType: "Actor" };

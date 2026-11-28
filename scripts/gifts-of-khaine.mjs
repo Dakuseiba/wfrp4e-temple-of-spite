@@ -1,11 +1,11 @@
 import { GIFTS } from "./gift-data.mjs";
+import { ID, t } from "./settings.mjs";
 
-const ID = "wfrp4e-temple-of-spite";
 const TITLE = "Gifts of Khaine";
 const ICON = "modules/wfrp4e-core/icons/talents/talent.png";
 const CLAIM_STATUS = "temple-khaine-claim";
 const CANCEL_TEST = { resolveClose: true };
-const t = (en, pl) => game.i18n.lang?.startsWith("pl") ? pl : en;
+const useTitle = () => t("Use Gift of Khaine", "Użyj daru Khaine’a");
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 const fromCore = gameKey => game.i18n.localize(gameKey);
 const selectedTargets = () => [...new Map(Array.from(game.user.targets).filter(token => token.actor)
@@ -94,7 +94,7 @@ async function chooseUse(talent, context) {
     const how = (_event, button) => ({ use: button.dataset.action,
         gift: button.form.elements.gift.value, killed: button.form.elements.killed.checked });
     return foundry.applications.api.DialogV2.wait({
-        window: { title: "Use Gift of Khaine" },
+        window: { title: useTitle() },
         content: "<p>" + t("Choose a Gift after your melee hit drew blood.", "Wybierz dar po zranieniu przeciwnika w walce wręcz.") +
             '</p><div class="form-group"><label>' + t("Gift", "Dar") + '</label><select name="gift">' + options +
             '</select></div><label><input type="checkbox" name="killed"' +
@@ -347,7 +347,7 @@ export function installGifts() {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.templeKhaine = "";
-        button.textContent = "Use Gift of Khaine";
+        button.textContent = useTitle();
         container.append(button);
         button.addEventListener("click", async () => {
             button.disabled = true;
